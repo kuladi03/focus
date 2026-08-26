@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import DailyTasks from "@/components/DailyTasks";
 import Chatbot from "@/components/Chatbot";
+import FocusTimer from "@/components/FocusTimer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,6 +33,7 @@ export default function RootLayout({
           {children}
         </div>
         
+        <FocusTimer />
         <DailyTasks />
         <Chatbot />
       </body>
