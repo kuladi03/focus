@@ -1,35 +1,39 @@
 "use server"
 
-import ytSearch from 'yt-search';
-
 export async function searchYouTube(query: string) {
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) {
+    console.error("YOUTUBE_API_KEY is missing");
+    return [];
+  }
+
   try {
-    const r = await ytSearch(query);
+    const res = await fetch(
+      `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=16&q=${encodeURIComponent(query)}&type=video,playlist&key=${apiKey}`,
+      { next: { revalidate: 3600 } }
+    );
     
-    // Sort videos by popularity
-    const sortedVideos = r.videos.sort((a, b) => (b.views || 0) - (a.views || 0));
+    const data = await res.json();
+    
+    if (!data.items) {
+      console.error("YouTube API error:", data);
+      return [];
+    }
 
-    const formattedVideos = sortedVideos.slice(0, 12).map(v => ({
-      type: 'video',
-      id: v.videoId,
-      title: v.title,
-      thumbnail: v.thumbnail,
-      author: v.author.name,
-      views: v.views,
-      timestamp: v.timestamp
-    }));
+    return data.items.map((item: any) => {
+      const isList = item.id.kind === 'youtube#playlist';
+      return {
+        type: isList ? 'list' : 'video',
+        id: isList ? item.id.playlistId : item.id.videoId,
+        title: item.snippet.title,
+        thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url,
+        author: item.snippet.channelTitle,
+        views: null, // YouTube Search API doesn't return views in the snippet
+        timestamp: 'YouTube',
+        videoCount: isList ? 'Playlist' : null
+      };
+    }).filter((item: any) => item.id); // Ensure we have an ID
 
-    const formattedLists = r.lists.slice(0, 4).map(l => ({
-      type: 'list',
-      id: l.listId,
-      title: l.title,
-      thumbnail: l.thumbnail,
-      author: l.author.name,
-      videoCount: l.videoCount,
-    }));
-
-    // Interleave lists and videos
-    return [...formattedLists, ...formattedVideos];
   } catch (e) {
     console.error(e);
     return [];

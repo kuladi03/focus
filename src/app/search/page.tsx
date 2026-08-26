@@ -65,7 +65,7 @@ export default async function SearchResults({
                 <h3 className="font-medium text-white/90 line-clamp-2 leading-relaxed group-hover:text-white transition-colors">{item.title}</h3>
                 <div className="mt-2 flex items-center justify-between text-xs text-white/50">
                   <p>{item.author}</p>
-                  {item.type === 'video' && (
+                  {item.type === 'video' && item.views != null && (
                     <p>{item.views.toLocaleString('en-US')} views</p>
                   )}
                 </div>
