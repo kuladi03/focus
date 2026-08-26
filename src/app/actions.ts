@@ -1,9 +1,6 @@
 "use server"
 
 import ytSearch from 'yt-search';
-import prisma from '@/lib/prisma';
-import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
 
 export async function searchYouTube(query: string) {
   try {
@@ -37,13 +34,4 @@ export async function searchYouTube(query: string) {
     console.error(e);
     return [];
   }
-}
-
-export async function selectVideo(topicId: string, videoId: string, goalId: string) {
-  await prisma.topic.update({
-    where: { id: topicId },
-    data: { videoId, status: 'IN_PROGRESS' }
-  });
-  revalidatePath(`/goal/${goalId}/topic/${topicId}`);
-  redirect(`/goal/${goalId}/topic/${topicId}`);
 }
